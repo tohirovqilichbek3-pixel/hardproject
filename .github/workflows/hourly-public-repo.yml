@@ -1,0 +1,26 @@
+name: Create a public project repository every hour
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hourly-public-repository
+  cancel-in-progress: false
+
+jobs:
+  create-repository:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate and publish project
+        env:
+          GH_TOKEN: ${{ secrets.GH_REPO_TOKEN }}
+          REPO_OWNER: tohirovqilichbek3-pixel
+        run: python .github/scripts/create_hourly_repo.py
